@@ -63,8 +63,9 @@ body::before{
 /* ── APP 容器 ── */
 #app{position:relative;z-index:1;min-height:100vh}
 
-.screen{display:none;min-height:100vh;flex-direction:column;align-items:center;justify-content:flex-start;padding:20px 16px 40px}
+.screen{display:none;min-height:100vh;flex-direction:column;align-items:center;justify-content:flex-start;padding:20px 16px 40px;opacity:0;transform:translateY(10px);transition:opacity .38s cubic-bezier(.32,.72,0,1),transform .38s cubic-bezier(.32,.72,0,1)}
 .screen.active{display:flex}
+.screen.screen-enter{opacity:1;transform:translateY(0)}
 
 /* ══════════════════════════════
    首頁
@@ -117,55 +118,9 @@ body::before{
    原本低調的 ⋮⋮⋮ 已換成帶標籤的按鈕
    仍需連擊 5 次才觸發密碼框，保持一定隱蔽性
 ══════════════════════════ */
-#secret-trigger{
-  position:fixed;
-  bottom:20px;right:20px;
-  z-index:9999;
-  display:flex;
-  align-items:center;
-  gap:8px;
-  padding:10px 16px;
-  background:rgba(20,10,5,0.75);
-  border:1px solid rgba(100,50,20,0.5);
-  border-radius:4px;
-  color:rgba(180,120,60,0.7);
-  font-family:'Share Tech Mono',monospace;
-  font-size:0.8rem;
-  letter-spacing:0.1em;
-  cursor:pointer;
-  user-select:none;
-  transition:all 0.3s;
-  backdrop-filter:blur(4px);
-  box-shadow:0 2px 12px rgba(0,0,0,0.5);
-}
+/* #secret-trigger 現以 .sheet-admin-row 形式呈現於浮動面板內，樣式定義移至該處 */
 #secret-trigger .st-icon{font-size:1.1rem;transition:transform 0.4s}
-#secret-trigger:hover{
-  background:rgba(50,25,5,0.9);
-  border-color:rgba(160,80,20,0.7);
-  color:rgba(220,160,80,0.95);
-  box-shadow:0 0 16px rgba(150,80,0,0.25);
-}
 #secret-trigger:hover .st-icon{transform:rotate(60deg)}
-#secret-trigger.active-glow{
-  border-color:rgba(200,50,0,0.7);
-  color:#ff8040;
-  box-shadow:0 0 20px rgba(200,80,0,0.35);
-  animation:secretPulse 0.4s ease;
-}
-/* 連擊次數顯示 */
-#secret-count-badge{
-  position:absolute;
-  top:-8px;right:-8px;
-  width:20px;height:20px;
-  background:var(--accent-red);
-  border-radius:50%;
-  font-size:0.7rem;
-  display:none;
-  align-items:center;justify-content:center;
-  color:#fff;font-weight:bold;
-  font-family:'Share Tech Mono',monospace;
-}
-#secret-count-badge.show{display:flex}
 
 /* ══════════════════════════════
    遊戲 HUD
@@ -381,17 +336,8 @@ body::before{
 .btn-admin-cancel:hover{color:var(--text-primary)}
 
 /* ══════════════════════
-   【改動2】音效控制列
+   音效控制（現置於浮動面板 #float-sheet 內）
 ══════════════════════ */
-#sound-bar{
-  position:fixed;bottom:20px;left:20px;z-index:9999;
-  display:flex;align-items:center;gap:8px;
-  padding:8px 14px;
-  background:rgba(10,5,5,0.75);
-  border:1px solid rgba(80,30,10,0.5);
-  border-radius:4px;
-  backdrop-filter:blur(4px);
-}
 .sound-btn{
   width:32px;height:32px;display:flex;align-items:center;justify-content:center;
   background:transparent;border:1px solid rgba(120,60,20,0.4);
@@ -606,6 +552,99 @@ body::before{
 @keyframes fadeInDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
 @keyframes secretPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 .screen-shake{animation:shakeScreen 0.55s ease !important}
+
+/* ════════════════════════════════
+   現代化改版：動畫 / 互動 / 版面
+════════════════════════════════ */
+
+/* 答對／答錯動畫圖示 */
+.feedback-icon-svg{flex-shrink:0;overflow:visible}
+.feedback-icon-svg .ico-circle{fill:none;stroke:currentColor;stroke-width:3;stroke-dasharray:145;stroke-dashoffset:145;animation:drawCircle .4s ease forwards}
+.feedback-icon-svg .ico-check,.feedback-icon-svg .ico-cross{fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:42;stroke-dashoffset:42;animation:drawCheck .3s .3s ease forwards}
+@keyframes drawCircle{to{stroke-dashoffset:0}}
+@keyframes drawCheck{to{stroke-dashoffset:0}}
+
+/* HUD：環形倒數計時 */
+.hud-timer-wrap{display:flex;align-items:center;gap:8px}
+.timer-ring{transform:rotate(-90deg);flex-shrink:0}
+.timer-ring-bg{fill:none;stroke:rgba(255,255,255,0.08);stroke-width:4}
+.timer-ring-fg{fill:none;stroke:var(--accent-red);stroke-width:4;stroke-linecap:round;stroke-dasharray:150.8;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear,stroke .3s}
+
+/* HUD：關卡進度點 */
+.hud-progress-dots{display:flex;gap:4px;justify-content:flex-end;margin-top:6px;flex-wrap:wrap;max-width:160px}
+.hud-progress-dots .dot{width:6px;height:6px;border-radius:50%;background:rgba(200,180,150,0.18);transition:all .3s;flex-shrink:0}
+.hud-progress-dots .dot.done{background:var(--accent-gold)}
+.hud-progress-dots .dot.current{background:var(--accent-red);transform:scale(1.5);box-shadow:0 0 6px rgba(200,0,0,0.7)}
+
+/* 多層提示 */
+.hint-tier{margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed rgba(120,90,30,0.25)}
+.hint-tier:last-child{margin-bottom:0;padding-bottom:0;border-bottom:none}
+
+/* 浮動懸浮按鈕（取代分散的後台/音效按鈕） */
+#float-fab{position:fixed;bottom:20px;right:20px;z-index:9999;width:50px;height:50px;border-radius:50%;
+  background:rgba(20,10,5,0.85);border:1px solid rgba(100,50,20,0.5);color:rgba(200,160,80,0.9);
+  font-size:1.25rem;display:flex;align-items:center;justify-content:center;cursor:pointer;
+  backdrop-filter:blur(4px);box-shadow:0 4px 16px rgba(0,0,0,0.6);transition:transform .25s ease,box-shadow .25s ease;user-select:none}
+#float-fab:hover{transform:scale(1.08);box-shadow:0 0 20px rgba(150,80,0,0.3);border-color:rgba(180,90,20,0.7);color:rgba(220,160,80,0.95)}
+#float-fab:active{transform:scale(0.9)}
+
+#float-sheet-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:9990;opacity:0;pointer-events:none;transition:opacity .3s ease}
+#float-sheet-backdrop.visible{opacity:1;pointer-events:auto}
+
+#float-sheet{position:fixed;left:0;right:0;bottom:0;z-index:9995;background:var(--bg-card);
+  border-top:1px solid var(--border-glow);border-radius:18px 18px 0 0;padding:10px 22px 26px;
+  transform:translateY(115%);transition:transform .4s cubic-bezier(.32,.72,0,1);
+  box-shadow:0 -10px 30px rgba(0,0,0,0.6);max-width:420px;margin:0 auto}
+#float-sheet.visible{transform:translateY(0)}
+.sheet-handle{width:36px;height:4px;background:rgba(150,100,50,0.4);border-radius:2px;margin:0 auto 16px}
+.sheet-section-lbl{font-family:'Share Tech Mono',monospace;font-size:0.68rem;color:rgba(150,110,60,0.7);letter-spacing:0.12em;text-transform:uppercase;margin:14px 0 8px}
+.sheet-sound-row{display:flex;align-items:center;gap:10px}
+.sheet-divider{height:1px;background:rgba(100,60,20,0.25);margin:14px 0}
+.sheet-admin-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;
+  background:rgba(20,10,5,0.5);border:1px solid rgba(100,50,20,0.35);border-radius:6px;cursor:pointer;
+  color:rgba(160,120,70,0.7);font-family:'Share Tech Mono',monospace;font-size:0.78rem;letter-spacing:0.08em;
+  transition:all .3s;position:relative}
+.sheet-admin-row:hover{color:rgba(220,160,80,0.95);border-color:rgba(160,80,20,0.7)}
+.sheet-admin-row.active-glow{border-color:rgba(200,50,0,0.7);color:#ff8040;box-shadow:0 0 16px rgba(200,80,0,0.3);animation:secretPulse .4s ease}
+#secret-count-badge{position:absolute;top:-7px;right:-7px;width:18px;height:18px;background:var(--accent-red);
+  border-radius:50%;font-size:0.65rem;display:none;align-items:center;justify-content:center;color:#fff;
+  font-weight:bold;font-family:'Share Tech Mono',monospace}
+#secret-count-badge.show{display:flex}
+
+/* 通關彩花 */
+.confetti-container{position:fixed;inset:0;pointer-events:none;z-index:10500;overflow:hidden}
+.confetti-piece{position:absolute;top:-12px;width:8px;height:14px;opacity:0.9;animation:confettiFall linear forwards}
+@keyframes confettiFall{0%{transform:translateY(-10px) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0.15}}
+
+/* 通關各關卡統計表 */
+.level-stats-table{width:100%;margin:18px 0;text-align:left;font-family:'Share Tech Mono',monospace;font-size:0.78rem;color:var(--text-dim)}
+.level-stats-table th,.level-stats-table td{padding:6px 8px;border-bottom:1px solid rgba(120,90,30,0.2)}
+.level-stats-table th{color:rgba(200,160,60,0.8);font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase}
+.level-stats-table td.slowest{color:#ffb060}
+.level-stats-table td.most-errors{color:#ff6060}
+
+/* 後台：圖片上傳預覽 */
+.admin-img-upload-row{display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap}
+.btn-admin-upload-img{padding:7px 14px;background:transparent;border:1px dashed rgba(0,120,40,0.5);
+  color:rgba(0,180,60,0.7);font-family:'Share Tech Mono',monospace;font-size:0.75rem;cursor:pointer;
+  letter-spacing:0.05em;transition:all .2s}
+.btn-admin-upload-img:hover{border-color:rgba(0,200,60,0.7);color:#00ff60}
+
+/* 後台密碼欄：顯示/隱藏切換 */
+.pw-field-row{display:flex;gap:6px}
+.pw-field-row input{flex:1}
+.btn-pw-toggle{padding:0 12px;background:rgba(0,20,5,0.8);border:1px solid rgba(0,60,20,0.5);
+  color:rgba(150,210,150,0.8);cursor:pointer;font-size:0.85rem}
+.btn-pw-toggle:hover{border-color:rgba(0,180,60,0.7);color:#00ff60}
+
+/* 按壓微互動回饋 */
+.grid-cell:active,.wire-node:active,.balance-chip:active,.ring-sym:active,.compass-btn:active,.balance-chip-in-pan:active{transform:scale(0.92)}
+
+/* 尊重「減少動態效果」系統設定 */
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after{animation-duration:0.001s !important;animation-iteration-count:1 !important;transition-duration:0.001s !important;scroll-behavior:auto !important}
+  .confetti-piece{display:none}
+}
 </style>
 </head>
 <body>
@@ -613,7 +652,7 @@ body::before{
 <div id="app">
 
   <!-- ══════ 首頁 ══════ -->
-  <div id="screen-title" class="screen active">
+  <div id="screen-title" class="screen active screen-enter">
     <div class="title-wrapper">
       <h1 class="game-title" data-text="禁忌之門">禁忌之門</h1>
       <p class="game-subtitle">◈ The Forbidden Chambers ◈</p>
@@ -643,11 +682,18 @@ body::before{
   <!-- ══════ 遊戲關卡 ══════ -->
   <div id="screen-game" class="screen">
     <div class="game-hud">
-      <div id="hud-timer">00:00</div>
+      <div class="hud-timer-wrap">
+        <svg class="timer-ring" viewBox="0 0 56 56" width="36" height="36">
+          <circle class="timer-ring-bg" cx="28" cy="28" r="24"></circle>
+          <circle class="timer-ring-fg" id="timer-ring-fg" cx="28" cy="28" r="24"></circle>
+        </svg>
+        <div id="hud-timer">00:00</div>
+      </div>
       <div id="hud-hint-display">📜 提示：- / -</div>
       <div id="hud-level-info">
         <div class="hud-level-name" id="hud-level-name">—</div>
         <div id="hud-level-progress">關卡 0 / 0</div>
+        <div class="hud-progress-dots" id="hud-progress-dots"></div>
       </div>
     </div>
     <div id="level-container" class="level-card fade-in"></div>
@@ -664,6 +710,7 @@ body::before{
         <div class="stat-box"><div class="stat-label">答錯次數</div><div class="stat-value" id="stat-errors">0</div></div>
         <div class="stat-box"><div class="stat-label">使用提示</div><div class="stat-value" id="stat-hints">0</div></div>
       </div>
+      <div id="complete-level-stats"></div>
       <button class="btn-restart" onclick="restartGame()">↺ 重新挑戰</button>
     </div>
   </div>
@@ -698,7 +745,12 @@ body::before{
         <div class="agf"><div class="agf-lbl">📜 提示次數上限（0=無限制）</div><input type="number" id="gs-hint-max" min="0" max="99" value="3"></div>
         <div class="agf"><div class="agf-lbl">⏳ 倒數模式</div><select id="gs-countdown"><option value="0">關閉（正計時）</option><option value="1">開啟（倒數）</option></select></div>
         <div class="agf"><div class="agf-lbl">⏱ 時間限制（分鐘，倒數模式用）</div><input type="number" id="gs-countdown-min" min="1" max="999" value="60"></div>
-        <div class="agf"><div class="agf-lbl">🔑 後台密碼</div><input type="text" id="gs-admin-pw" value="admin" autocomplete="off"></div>
+        <div class="agf"><div class="agf-lbl">🔑 後台密碼</div>
+          <div class="pw-field-row">
+            <input type="password" id="gs-admin-pw" value="admin" autocomplete="off">
+            <button type="button" class="btn-pw-toggle" onclick="toggleAdminPwVisibility()" id="gs-admin-pw-toggle" title="顯示/隱藏密碼">👁</button>
+          </div>
+        </div>
         <div class="agf agf-full"><div class="agf-lbl">📋 遊玩須知內容（換行用 \n）</div><textarea id="gs-instructions" rows="4"></textarea></div>
         <div class="agf agf-check"><input type="checkbox" id="gs-auto-export"><label for="gs-auto-export">儲存關卡時自動下載 JSON 備份</label></div>
       </div>
@@ -750,20 +802,25 @@ body::before{
   <div class="transition-sub">前往下一間……</div>
 </div>
 
-<!-- 【改動1】明顯的後台入口按鈕（右下角），連擊5次觸發 -->
-<div id="secret-trigger" onclick="handleSecretClick()" title="管理後台">
-  <span class="st-icon">⚙</span>
-  <span>後台</span>
-  <span id="secret-count-badge"></span>
-</div>
-
-<!-- 【改動2】音效控制列（左下角） -->
-<div id="sound-bar">
-  <span class="sound-label">BGM</span>
-  <button class="sound-btn" id="bgm-toggle-btn" onclick="toggleBGM()" title="切換背景音樂">🔊</button>
-  <input type="range" id="bgm-vol-slider" min="0" max="1" step="0.05" value="0.35" oninput="setBGMVolume(this.value)" title="音量">
-  <span class="sound-label">SFX</span>
-  <button class="sound-btn" id="sfx-toggle-btn" onclick="toggleSFX()" title="切換音效">🔔</button>
+<!-- 浮動選單 FAB：整合後台入口與音效控制 -->
+<div id="float-fab" onclick="toggleFloatSheet()" title="更多選項">☰</div>
+<div id="float-sheet-backdrop" onclick="toggleFloatSheet(false)"></div>
+<div id="float-sheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-section-lbl">🔊 音效</div>
+  <div class="sheet-sound-row">
+    <span class="sound-label">BGM</span>
+    <button class="sound-btn" id="bgm-toggle-btn" onclick="toggleBGM()" title="切換背景音樂">🔊</button>
+    <input type="range" id="bgm-vol-slider" min="0" max="1" step="0.05" value="0.35" oninput="setBGMVolume(this.value)" title="音量">
+    <span class="sound-label">SFX</span>
+    <button class="sound-btn" id="sfx-toggle-btn" onclick="toggleSFX()" title="切換音效">🔔</button>
+  </div>
+  <div class="sheet-divider"></div>
+  <div class="sheet-admin-row" id="secret-trigger" onclick="handleSecretClick()" title="管理後台">
+    <span class="st-icon">⚙</span>
+    <span>後台管理</span>
+    <span id="secret-count-badge"></span>
+  </div>
 </div>
 
 <script>
@@ -889,10 +946,14 @@ function toggleBGM() {
     bgmMuted = false;
     startBGM();
   }
+  gameSettings.bgmMuted = bgmMuted;
+  persistSettings();
 }
 
 function setBGMVolume(val) {
   if (bgmGainNode) bgmGainNode.gain.value = parseFloat(val);
+  gameSettings.bgmVolume = parseFloat(val);
+  persistSettings();
 }
 
 function toggleSFX() {
@@ -900,6 +961,26 @@ function toggleSFX() {
   const btn = document.getElementById('sfx-toggle-btn');
   btn.textContent = sfxMuted ? '🔕' : '🔔';
   btn.classList.toggle('muted', sfxMuted);
+  gameSettings.sfxMuted = sfxMuted;
+  persistSettings();
+}
+
+/* ── 還原使用者的音效偏好設定 ── */
+function restoreSoundPrefs() {
+  bgmMuted = !!gameSettings.bgmMuted;
+  sfxMuted = !!gameSettings.sfxMuted;
+  const volSlider = document.getElementById('bgm-vol-slider');
+  if (volSlider) volSlider.value = gameSettings.bgmVolume ?? 0.35;
+  const bgmBtn = document.getElementById('bgm-toggle-btn');
+  if (bgmBtn) {
+    bgmBtn.textContent = bgmMuted ? '🔇' : '🔊';
+    bgmBtn.classList.toggle('muted', bgmMuted);
+  }
+  const sfxBtn = document.getElementById('sfx-toggle-btn');
+  if (sfxBtn) {
+    sfxBtn.textContent = sfxMuted ? '🔕' : '🔔';
+    sfxBtn.classList.toggle('muted', sfxMuted);
+  }
 }
 
 /* ── 音效播放函數（Web Audio 合成） ── */
@@ -1197,6 +1278,9 @@ const DEFAULT_SETTINGS = {
   countdownMode: true,
   countdownLimit: 5400,
   autoExport: false,
+  bgmMuted: false,
+  sfxMuted: false,
+  bgmVolume: 0.35,
   instructionsText: '歡迎來到禁忌之屋。\n\n這棟神秘的宅邸中，每一道門後都隱藏著謎題。你必須解開所有謎題才能逃脫。\n<b>【任務目標】</b>\n✓探索禁忌之屋到底發生什麼事\n✓調查禁忌之屋的主人是誰\n✓安全離開禁忌之屋\n<b>【規則】</b>\n◆ <b>此為微恐主題，有NPC</b>。當燈光全黑時，應待在原地不動。\n◆ 執行調查任務時<b>建議一次完成以確保最佳體驗</b>。遊戲設<b>有自動存檔功能</b>，但<b>僅限相同裝置</b>。\n◆ 調查時間為60分鐘，時間到未逃出即視為逃脫失敗。\n◆ 當NPC出現時，可以與他進行互動，但請勿使用物理攻擊及魔法攻擊，當NPC感到不適時會喊出安全詞<b>”塊陶” </b>警告，如還發生第二次即會立即中止遊戲並強制預約醫怨主題。\n◆ 提示次數有限，請謹慎使用。\n◆ 天花板以上、地板下及牆壁壁紙內無線索，無須搜索。\n◆ 離開空間請<b>務必帶走所有線索</b>，別讓其他人發現此次調查。\n◆ 遊戲過程中可能會遇到<b>攀爬</b>環節，請踩穩再進行動作。\n◆ 密室內的機關與道具大多精密且脆弱。如果無法以一指之力量打開，通常是還沒找到線索。\n◆ 每個空間都有監視器。遊玩期間若感到不適，可立即找尋最近的攝影機並且比出大大的❌，小天使不會進場協助。\n◆ 貼有危險標籤⚠️🚷附近並無遊戲線索，無須翻找。\n◆ 結束後請勿在網路上或對未玩過的朋友分享具體的解謎細節。'
 };
 let gameSettings = {...DEFAULT_SETTINGS};
@@ -1231,7 +1315,9 @@ let gameState = {
   balanceLeft: [],
   balanceRight: [],
   balanceSelItem: null,
+  hintTier: 0,
   levels: [],
+  levelStats: {},
 };
 
 let secretClickCount = 0;
@@ -1243,6 +1329,7 @@ let secretClickTimer = null;
 window.addEventListener('DOMContentLoaded', () => {
   loadSettings();
   loadLevels();
+  restoreSoundPrefs();
 
   document.addEventListener('mousemove', e => {
     document.documentElement.style.setProperty('--mx',(e.clientX/window.innerWidth*100).toFixed(1)+'%');
@@ -1255,6 +1342,12 @@ window.addEventListener('DOMContentLoaded', () => {
   }, {passive:true});
 
   checkSavedProgress();
+});
+
+/* 視窗尺寸變動時，重新繪製斷路配電盤的連線（避免座標位移後線條錯位） */
+window.addEventListener('resize', () => {
+  const level = gameState.levels[gameState.currentLevel];
+  if (level && level.type === 'wirebox') drawWires(gameState.currentLevel, level.wireColors || []);
 });
 
 /* ── localStorage ── */
@@ -1276,6 +1369,7 @@ function saveProgress() {
     totalTime: gameState.totalTime,
     errorCount: gameState.errorCount,
     hintCount: gameState.hintCount,
+    levelStats: gameState.levelStats,
     timestamp: Date.now()
   }));
 }
@@ -1296,10 +1390,25 @@ function checkSavedProgress() {
 
 /* ── 畫面切換 ── */
 function showScreen(id) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.remove('active');
+    s.classList.remove('screen-enter');
+  });
   const s = document.getElementById(id);
-  if (s) s.classList.add('active');
+  if (s) {
+    s.classList.add('active');
+    requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add('screen-enter')));
+  }
   window.scrollTo(0,0);
+}
+
+/* ── 浮動選單（FAB + 底部彈出面板） ── */
+function toggleFloatSheet(forceState) {
+  const sheet = document.getElementById('float-sheet');
+  const backdrop = document.getElementById('float-sheet-backdrop');
+  const show = typeof forceState === 'boolean' ? forceState : !sheet.classList.contains('visible');
+  sheet.classList.toggle('visible', show);
+  backdrop.classList.toggle('visible', show);
 }
 
 /* ============================================================
@@ -1331,11 +1440,13 @@ function confirmInstructions() {
     gameState.totalTime    = progress.totalTime;
     gameState.errorCount   = progress.errorCount;
     gameState.hintCount    = progress.hintCount || 0;
+    gameState.levelStats   = progress.levelStats || {};
   } else {
     gameState.currentLevel = 0;
     gameState.totalTime    = 0;
     gameState.errorCount   = 0;
     gameState.hintCount    = 0;
+    gameState.levelStats   = {};
   }
   showScreen('screen-game');
   startTimer();
@@ -1351,6 +1462,7 @@ function restartGame() {
   gameState.totalTime    = 0;
   gameState.errorCount   = 0;
   gameState.hintCount    = 0;
+  gameState.levelStats   = {};
   showScreen('screen-title');
   checkSavedProgress();
 }
@@ -1375,6 +1487,7 @@ function showFailed(reason, message) {
 /* ── 計時器（支援倒數模式） ── */
 function startTimer() {
   stopTimer();
+  updateHudTimer();
   gameState.timerInterval = setInterval(() => {
     gameState.totalTime++;
     updateHudTimer();
@@ -1392,20 +1505,28 @@ function startTimer() {
 function stopTimer() {
   if (gameState.timerInterval) { clearInterval(gameState.timerInterval); gameState.timerInterval = null; }
 }
+const TIMER_RING_CIRCUM = 150.8;
 function updateHudTimer() {
   const el = document.getElementById('hud-timer');
   if (!el) return;
+  const ring = document.getElementById('timer-ring-fg');
   if (gameSettings.countdownMode) {
     const remaining = Math.max(0, gameSettings.countdownLimit - gameState.totalTime);
     const m = String(Math.floor(remaining/60)).padStart(2,'0');
     const s = String(remaining%60).padStart(2,'0');
     el.textContent = `⏳ ${m}:${s}`;
     el.className = remaining <= 60 ? 'warning' : (remaining <= 180 ? 'countdown-warn' : '');
+    if (ring) {
+      const frac = Math.max(0, Math.min(1, remaining / gameSettings.countdownLimit));
+      ring.style.strokeDashoffset = (TIMER_RING_CIRCUM * (1 - frac)).toFixed(1);
+      ring.style.stroke = remaining <= 60 ? '#ff2b2b' : (remaining <= 180 ? '#ff9d2b' : '#8b1a1a');
+    }
   } else {
     const m = String(Math.floor(gameState.totalTime/60)).padStart(2,'0');
     const s = String(gameState.totalTime%60).padStart(2,'0');
     el.textContent = `⏱ ${m}:${s}`;
     el.className = gameState.totalTime > 600 ? 'warning' : '';
+    if (ring) { ring.style.strokeDashoffset = '0'; ring.style.stroke = '#8b1a1a'; }
   }
 }
 function updateHudHints() {
@@ -1436,6 +1557,7 @@ function renderLevel(idx) {
   gameState.balanceLeft      = [];
   gameState.balanceRight     = [];
   gameState.balanceSelItem   = null;
+  gameState.hintTier         = 0;
 
   const nameEl = document.getElementById('hud-level-name');
   const progEl = document.getElementById('hud-level-progress');
@@ -1472,6 +1594,8 @@ function renderLevel(idx) {
   }
 
   const hintDepleted = gameSettings.hintMax > 0 && gameState.hintCount >= gameSettings.hintMax;
+  const hintTiers = parseHints(level);
+  const hintBtnLabel = hintTiers.length > 1 ? `顯示線索紙條（1/${hintTiers.length}）` : '顯示線索紙條';
   container.innerHTML = `
     <div class="level-header">
       <div class="blood-splash"></div>
@@ -1484,11 +1608,27 @@ function renderLevel(idx) {
       <div class="puzzle-area">${puzzleHTML}</div>
       <button class="btn-hint${hintDepleted?' hint-depleted':''}" id="hint-btn-${idx}"
         onclick="toggleHint(${idx})" ${hintDepleted?'title="提示次數已耗盡"':''}>
-        ${hintDepleted ? '📜 提示次數耗盡' : '顯示線索紙條'}
+        ${hintDepleted ? '📜 提示次數耗盡' : hintBtnLabel}
       </button>
-      <div class="hint-box" id="hint-box-${idx}">${escapeHtml(level.hint||'沒有更多提示了。')}</div>
+      <div class="hint-box" id="hint-box-${idx}"></div>
       <div class="feedback-area"><div class="feedback-msg" id="feedback-${idx}"></div></div>
     </div>`;
+
+  /* 開始追蹤此關卡的耗時與答錯次數 */
+  gameState._levelEnterTime = Date.now();
+  gameState._levelErrorsThis = 0;
+
+  renderProgressDots(idx);
+}
+
+/* ── HUD 進度點 ── */
+function renderProgressDots(idx) {
+  const wrap = document.getElementById('hud-progress-dots');
+  if (!wrap) return;
+  wrap.innerHTML = gameState.levels.map((_, i) => {
+    const cls = i === idx ? 'dot current' : (i < idx ? 'dot done' : 'dot');
+    return `<span class="${cls}" title="關卡 ${i+1}"></span>`;
+  }).join('');
 }
 
 /* ── 選擇題 ── */
@@ -1702,9 +1842,8 @@ function checkMorse(idx) {
   const ans = Array.isArray(level.answer) ? level.answer : String(level.answer).split(',').map(s=>s.trim().toUpperCase());
   const seq = gameState.morseSequence;
   if (seq.length !== ans.length || !seq.every((v,i)=>v===ans[i].toUpperCase())) {
-    showFeedback(idx,'error','✕ 節拍錯誤！牆壁另一側傳來瘋狂的撞擊聲……');
     if (!sfxMuted){const ctx=initAudioCtx();for(let i=0;i<6;i++){const t=ctx.currentTime+i*0.09;const o=ctx.createOscillator(),g=ctx.createGain();o.type='sawtooth';o.frequency.value=300+i*30;g.gain.setValueAtTime(0.3,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.07);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+0.1);}}
-    shakeScreen(); triggerWrongAnswer(idx, false);
+    triggerWrongAnswer(idx, '✕ 節拍錯誤！牆壁另一側傳來瘋狂的撞擊聲……');
   } else {
     showFeedback(idx,'success','✓ 求救訊號接收！門緩緩開啟……'); playSuccessSound(); setTimeout(()=>goNextLevel(idx),1400);
   }
@@ -1753,7 +1892,7 @@ function checkRotaryPhone(idx) {
   } else {
     /* 詭異喘息聲 */
     if (!sfxMuted){const ctx=initAudioCtx(),t=ctx.currentTime;const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(300,t);o.frequency.exponentialRampToValueAtTime(100,t+1.2);g.gain.setValueAtTime(0.3,t);g.gain.linearRampToValueAtTime(0.5,t+0.3);g.gain.exponentialRampToValueAtTime(0.001,t+1.8);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+2);}
-    showFeedback(idx,'error','✕ 號碼錯誤！聽筒傳出詭異的喘息聲……'); shakeScreen(); triggerWrongAnswer(idx,false);
+    triggerWrongAnswer(idx, '✕ 號碼錯誤！聽筒傳出詭異的喘息聲……');
     gameState.rotaryInput='';
     const el=document.getElementById(`phone-disp-${idx}`); if(el) el.textContent='_'.repeat(String(level.answer).length);
   }
@@ -1808,7 +1947,7 @@ function checkCryptex(idx) {
   const ans = Array.isArray(level.answer) ? level.answer : String(level.answer).split(',').map(v=>parseInt(v)||0);
   const ok = gameState.cryptexPositions.every((p,i) => p === (ans[i]||0));
   if (ok) { showFeedback(idx,'success','✓ 符文對齊！圓盤中央拼出了通往下一間的路……'); playSuccessSound(); setTimeout(()=>goNextLevel(idx),1600); }
-  else { showFeedback(idx,'error','✕ 符文排列錯誤！圓盤發出刺耳的磨擦聲……'); playErrorSound(); shakeScreen(); triggerWrongAnswer(idx,false); }
+  else { triggerWrongAnswer(idx, '✕ 符文排列錯誤！圓盤發出刺耳的磨擦聲……'); }
 }
 
 /* ══ 4. 羅盤方位鎖 ══ */
@@ -1844,7 +1983,7 @@ function checkCompass(idx) {
   const ans = Array.isArray(level.answer) ? level.answer : String(level.answer).split(',').map(s=>s.trim().toUpperCase());
   const seq = gameState.compassSequence.map(s=>s.toUpperCase());
   if (seq.length!==ans.length || !seq.every((v,i)=>v===ans[i])) {
-    showFeedback(idx,'error','✕ 路徑錯誤！手電筒熄滅……你聽見黑暗中的腳步聲越來越近。'); playErrorSound(); shakeScreen(); triggerWrongAnswer(idx,false);
+    triggerWrongAnswer(idx, '✕ 路徑錯誤！手電筒熄滅……你聽見黑暗中的腳步聲越來越近。');
   } else {
     showFeedback(idx,'success','✓ 路徑正確！你找到了出口……'); playSuccessSound(); setTimeout(()=>goNextLevel(idx),1400);
   }
@@ -1855,7 +1994,7 @@ function renderWireBox(level, idx) {
   const colors = level.wireColors || ['red','blue','green','yellow'];
   const colorMap = {red:'紅',blue:'藍',green:'綠',yellow:'黃',white:'白'};
   const sockCount = colors.length;
-  const srcNodes = colors.map((c,i)=>`<div class="wire-node wn-${c}" id="wsrc-${idx}-${i}" onclick="wireClickSrc(${idx},${i},'${c}')">${colorMap[c]||c}</div>`).join('');
+  const srcNodes = colors.map((c,i)=>`<div class="wire-node wn-${escapeHtml(c)}" id="wsrc-${idx}-${i}" onclick="wireClickSrc(${idx},${i})">${escapeHtml(colorMap[c]||c)}</div>`).join('');
   const dstNodes = Array.from({length:sockCount},(_,i)=>`<div class="wire-node wn-sock" id="wdst-${idx}-${i}" onclick="wireClickDst(${idx},${i})">${i+1}</div>`).join('');
   return `<div class="wire-box">
     <div class="wire-box-title">⚡ 斷路配電盤</div>
@@ -1898,7 +2037,7 @@ function resetWireBox(idx) {
   }
 }
 const WIRE_COLORS_HEX = {red:'#ff5555',blue:'#5599ff',green:'#55cc55',yellow:'#ffcc00',white:'#cccccc'};
-function wireClickSrc(idx, srcIdx, color) {
+function wireClickSrc(idx, srcIdx) {
   /* 若已連接，忽略 */
   if (gameState.wireConnected[srcIdx] !== undefined) return;
   /* 選中/取消選中 */
@@ -1962,7 +2101,7 @@ function checkWireBox(idx) {
     if (!sfxMuted){const ctx=initAudioCtx();for(let i=0;i<4;i++){setTimeout(()=>{const t=ctx.currentTime;const buf=ctx.createBuffer(1,Math.floor(ctx.sampleRate*0.06),ctx.sampleRate);const d=buf.getChannelData(0);for(let j=0;j<d.length;j++)d[j]=Math.random()*2-1;const s=ctx.createBufferSource();s.buffer=buf;const g=ctx.createGain();g.gain.setValueAtTime(0.5,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.06);s.connect(g);g.connect(ctx.destination);s.start(t);},i*50);}}
     const box=document.getElementById(`level-container`); if(box)box.classList.add('wire-shock');
     setTimeout(()=>{ const b=document.getElementById(`level-container`); if(b)b.classList.remove('wire-shock'); },400);
-    showFeedback(idx,'error','✕ 接錯了！全螢幕閃光——你被電到了！'); shakeScreen(); triggerWrongAnswer(idx,false);
+    triggerWrongAnswer(idx, '✕ 接錯了！全螢幕閃光——你被電到了！');
   }
 }
 
@@ -2069,16 +2208,17 @@ function checkBalance(idx) {
   } else {
     /* 鍘刀音效 */
     if(!sfxMuted){const ctx=initAudioCtx(),t=ctx.currentTime;const o=ctx.createOscillator(),g=ctx.createGain();o.type='sawtooth';o.frequency.setValueAtTime(400,t);o.frequency.exponentialRampToValueAtTime(50,t+0.5);g.gain.setValueAtTime(0.5,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.7);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+0.75);}
-    showFeedback(idx,'error','✕ 天平失衡！鍘刀落下的聲音在耳邊迴響……'); shakeScreen(); triggerWrongAnswer(idx,false);
+    triggerWrongAnswer(idx, '✕ 天平失衡！鍘刀落下的聲音在耳邊迴響……');
   }
 }
 
 /* ============================================================
    答錯懲罰
 ============================================================ */
-function triggerWrongAnswer(levelIdx, doCount=true) {
-  if (doCount) gameState.errorCount++;
-  showFeedback(levelIdx,'error','✕ 密碼錯誤！再試一次……');
+function triggerWrongAnswer(levelIdx, message) {
+  gameState.errorCount++;
+  gameState._levelErrorsThis = (gameState._levelErrorsThis||0) + 1;
+  showFeedback(levelIdx,'error', message || '✕ 密碼錯誤！再試一次……');
   playErrorSound();
   shakeScreen();
 }
@@ -2088,11 +2228,22 @@ function shakeScreen() {
   if (s) { s.classList.add('screen-shake'); setTimeout(()=>s.classList.remove('screen-shake'),600); }
 }
 
+const FEEDBACK_ICON_SVG = {
+  success: `<svg class="feedback-icon-svg" width="26" height="26" viewBox="0 0 52 52">
+    <circle class="ico-circle" cx="26" cy="26" r="23"/>
+    <polyline class="ico-check" points="14,27 22,35 38,17"/>
+  </svg>`,
+  error: `<svg class="feedback-icon-svg" width="26" height="26" viewBox="0 0 52 52">
+    <circle class="ico-circle" cx="26" cy="26" r="23"/>
+    <line class="ico-cross" x1="17" y1="17" x2="35" y2="35"/>
+    <line class="ico-cross" x1="35" y1="17" x2="17" y2="35"/>
+  </svg>`
+};
 function showFeedback(levelIdx, type, msg) {
   const el = document.getElementById(`feedback-${levelIdx}`);
   if (!el) return;
   el.className = `feedback-msg ${type}`;
-  el.innerHTML = `<span>${type==='error'?'⚠':'✓'}</span> ${escapeHtml(msg)}`;
+  el.innerHTML = `${FEEDBACK_ICON_SVG[type] || ''}<span>${escapeHtml(msg)}</span>`;
   el.style.display = 'flex';
   if (type==='error') setTimeout(()=>{ el.style.display='none'; },3000);
 }
@@ -2102,8 +2253,11 @@ function toggleHint(levelIdx) {
   const btn = document.getElementById(`hint-btn-${levelIdx}`);
   if (!box) return;
 
-  /* 已開啟過 → 不重複計數，直接略過 */
-  if (box.classList.contains('visible')) return;
+  const level = gameState.levels[levelIdx];
+  const tiers = parseHints(level);
+
+  /* 所有層級皆已顯示 → 不重複計數，直接略過 */
+  if (gameState.hintTier >= tiers.length) return;
 
   /* 已達上限 → 判定失敗 */
   const max = gameSettings.hintMax;
@@ -2112,20 +2266,37 @@ function toggleHint(levelIdx) {
     return;
   }
 
-  /* 計數 + 顯示提示 */
+  /* 計數 + 顯示下一層提示 */
+  gameState.hintTier++;
   gameState.hintCount++;
   updateHudHints();
   playHintSound();
+  box.innerHTML = tiers.slice(0, gameState.hintTier).map((t,i) =>
+    `<div class="hint-tier">${tiers.length>1?`<b>線索 ${i+1}：</b>`:''}${escapeHtml(t)}</div>`).join('');
   box.classList.add('visible');
 
-  /* 按鈕永久隱藏，防止重複點擊誤計次數 */
-  if (btn) btn.style.display = 'none';
+  if (btn) {
+    if (gameState.hintTier >= tiers.length) {
+      /* 所有層級已顯示 → 永久隱藏按鈕，防止重複點擊誤計次數 */
+      btn.style.display = 'none';
+    } else {
+      btn.textContent = `顯示更多線索（${gameState.hintTier+1}/${tiers.length}）`;
+    }
+  }
 }
 
 /* ============================================================
    進入下一關
 ============================================================ */
+function recordLevelStat(idx) {
+  const level = gameState.levels[idx];
+  if (!level) return;
+  const elapsed = gameState._levelEnterTime ? Math.round((Date.now() - gameState._levelEnterTime)/1000) : 0;
+  gameState.levelStats[idx] = { title: level.title, time: elapsed, errors: gameState._levelErrorsThis||0 };
+}
+
 function goNextLevel(currentIdx) {
+  recordLevelStat(currentIdx);
   const nextIdx = currentIdx + 1;
   if (nextIdx >= gameState.levels.length) { showComplete(); return; }
 
@@ -2166,7 +2337,58 @@ function showComplete() {
   if (errEl)  errEl.textContent  = gameState.errorCount;
   if (hintEl) hintEl.textContent = gameState.hintCount;
 
+  renderLevelStats();
   showScreen('screen-complete');
+  spawnConfetti();
+}
+
+/* ── 各關卡耗時／答錯統計表 ── */
+function renderLevelStats() {
+  const wrap = document.getElementById('complete-level-stats');
+  if (!wrap) return;
+  const rows = Object.keys(gameState.levelStats)
+    .sort((a,b)=>a-b)
+    .map(k => gameState.levelStats[k]);
+  if (rows.length === 0) { wrap.innerHTML = ''; return; }
+
+  const slowestTime = Math.max(...rows.map(r=>r.time));
+  const mostErrors  = Math.max(...rows.map(r=>r.errors));
+
+  const trs = rows.map((r,i) => {
+    const mm = String(Math.floor(r.time/60)).padStart(2,'0');
+    const ss = String(r.time%60).padStart(2,'0');
+    const slowCls = (r.time === slowestTime && slowestTime > 0) ? ' class="slowest"' : '';
+    const errCls  = (r.errors === mostErrors && mostErrors > 0) ? ' class="most-errors"' : '';
+    return `<tr>
+      <td>${i+1}. ${escapeHtml(r.title)}</td>
+      <td${slowCls}>${mm}:${ss}</td>
+      <td${errCls}>${r.errors}</td>
+    </tr>`;
+  }).join('');
+
+  wrap.innerHTML = `<table class="level-stats-table">
+    <thead><tr><th>關卡</th><th>耗時</th><th>答錯次數</th></tr></thead>
+    <tbody>${trs}</tbody>
+  </table>`;
+}
+
+/* ── 通關彩帶特效（尊重 prefers-reduced-motion） ── */
+function spawnConfetti() {
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const colors = ['#8b1a1a','#c9a36a','#d4af37','#e8d9b5','#5a0f0f'];
+  const container = document.createElement('div');
+  container.className = 'confetti-container';
+  for (let i = 0; i < 60; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = `${Math.random()*100}%`;
+    piece.style.background = colors[Math.floor(Math.random()*colors.length)];
+    piece.style.animationDelay = `${Math.random()*0.6}s`;
+    piece.style.animationDuration = `${2.2 + Math.random()*1.6}s`;
+    container.appendChild(piece);
+  }
+  document.body.appendChild(container);
+  setTimeout(()=>container.remove(), 4500);
 }
 
 /* ============================================================
@@ -2241,6 +2463,15 @@ function enterAdminMode() {
   if (el('gs-auto-export'))    el('gs-auto-export').checked  = gameSettings.autoExport;
   populateJumpSelect();
   renderAdminLevelList();
+}
+
+function toggleAdminPwVisibility() {
+  const input = document.getElementById('gs-admin-pw');
+  const btn   = document.getElementById('gs-admin-pw-toggle');
+  if (!input) return;
+  const show = input.type === 'password';
+  input.type = show ? 'text' : 'password';
+  if (btn) btn.textContent = show ? '🙈' : '👁';
 }
 
 function saveGlobalSettings() {
@@ -2502,8 +2733,13 @@ function renderAdminEditForm(level, idx) {
       <textarea class="form-textarea" id="admin-story" rows="4">${escapeHtml(level.story)}</textarea>
     </div>
     <div class="form-group">
-      <label class="form-label">圖片路徑（留空不顯示）</label>
-      <input type="text" class="form-input" id="admin-image" value="${escapeHtml(level.image||'')}" placeholder="images/your_image.jpg">
+      <label class="form-label">圖片路徑或圖片資料（留空不顯示）</label>
+      <input type="text" class="form-input" id="admin-image" value="${escapeHtml(level.image||'')}" placeholder="images/your_image.jpg" oninput="updateAdminImgPreview()">
+      <div class="admin-img-upload-row">
+        <input type="file" accept="image/*" id="admin-image-file" style="display:none" onchange="handleAdminImageUpload(event)">
+        <button type="button" class="btn-admin-upload-img" onclick="document.getElementById('admin-image-file').click()">📤 上傳圖片（轉為內嵌資料，匯出 JSON 完全自帶圖片）</button>
+        <img id="admin-image-preview" src="${escapeHtml(level.image||'')}" style="max-height:60px;border-radius:4px;${level.image?'':'display:none'}" onerror="this.style.display='none'" onload="this.style.display='block'">
+      </div>
     </div>
     <div class="form-group">
       <label class="form-label">圖片說明文字</label>
@@ -2534,6 +2770,27 @@ function renderAdminEditForm(level, idx) {
       <button class="btn-admin-save-dl" onclick="saveAdminLevel(${idx},true)">💾📤 儲存並下載 JSON</button>
       <button class="btn-admin-delete" onclick="deleteAdminLevel(${idx})">🗑 刪除此關卡</button>
     </div>`;
+}
+
+/* ── 圖片上傳：讀取為 base64 data URI，直接寫入圖片路徑欄位，讓 JSON 匯出完全自帶圖片 ── */
+function handleAdminImageUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const dataUrl = e.target.result;
+    const input = document.getElementById('admin-image');
+    if (input) input.value = dataUrl;
+    updateAdminImgPreview();
+  };
+  reader.readAsDataURL(file);
+}
+function updateAdminImgPreview() {
+  const input   = document.getElementById('admin-image');
+  const preview = document.getElementById('admin-image-preview');
+  if (!input || !preview) return;
+  if (input.value.trim()) { preview.src = input.value.trim(); preview.style.display = 'block'; }
+  else { preview.style.display = 'none'; }
 }
 
 function adminTypeChange(idx) {
@@ -2674,9 +2931,20 @@ function escapeHtml(str) {
     .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
     .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
+/* 先完整escape，再針對白名單標籤還原，避免關卡文字（可由後台/匯入JSON任意填寫）夾帶腳本注入 */
+function sanitizeRichText(text) {
+  if (!text) return '';
+  return escapeHtml(text).replace(/&lt;(\/?)(b|i|u|br)\s*\/?&gt;/gi, (m,slash,tag) => `<${slash}${tag}>`);
+}
 function formatStory(story) {
   if (!story) return '';
-  return story.replace(/\\n/g,'\n').replace(/\n/g,'<br>');
+  return sanitizeRichText(story.replace(/\\n/g,'\n')).replace(/\n/g,'<br>');
+}
+
+/* 以 === 分隔多層提示，向下相容單一字串提示 */
+function parseHints(level) {
+  const raw = (level && level.hint) || '沒有更多提示了。';
+  return raw.split('===').map(s => s.trim()).filter(Boolean);
 }
 
 /* ── 重載預設關卡（清除 localStorage，套用程式碼中的 DEFAULT_LEVELS） ── */
